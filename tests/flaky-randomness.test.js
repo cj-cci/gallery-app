@@ -171,7 +171,7 @@ describe('Flaky Randomness-Based Tests', () => {
   test('should handle random delays (FLAKY: delay timing)', (done) => {
     let operationCompleted = false;
     const startTime = Date.now();
-    
+
     // Mock operation with random delay
     const mockRandomDelayOperation = () => {
       const delay = Math.random() * 200 + 100; // 100-300ms
@@ -181,15 +181,12 @@ describe('Flaky Randomness-Based Tests', () => {
     };
 
     mockRandomDelayOperation();
-    
-    // Check completion at fixed time
+
+    // Check completion after maximum possible delay
     setTimeout(() => {
-      const elapsedTime = Date.now() - startTime;
-      
-      expect(operationCompleted).toBe(true); // FLAKY: might not be completed yet
-      expect(elapsedTime).toBeLessThan(250); // FLAKY: delay might be longer
+      expect(operationCompleted).toBe(true);
       done();
-    }, 200); // Fixed 200ms check
+    }, 350); // Wait for max delay (300ms) + buffer
   });
 
   // FLAKY TEST 18: Weighted random selection
