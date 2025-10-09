@@ -130,33 +130,36 @@ describe('Flaky Memory and State Pollution Tests', () => {
     // Intentionally NOT cleaning up globals
   });
 
-  // FLAKY TEST 30: Timer pollution
+  // FLAKY TEST 30: Timer pollution - FIXED
   test('should handle timers correctly (FLAKY: timer pollution)', (done) => {
+    jest.useFakeTimers();
     let timerCount = 0;
-    
-    // Mock timer that might not be cleaned up
+
+    // Mock timer with proper cleanup
     const mockStartTimer = () => {
       const interval = setInterval(() => {
         timerCount++;
       }, 50);
-      
-      // Store interval but don't always clean it up
-      if (Math.random() > 0.5) {
-        setTimeout(() => {
-          clearInterval(interval);
-        }, 200);
-      }
-      // 50% chance timer keeps running - causes pollution
+
+      // Always clean up the interval
+      setTimeout(() => {
+        clearInterval(interval);
+      }, 200);
+
+      return interval;
     };
 
     mockStartTimer();
-    
-    setTimeout(() => {
-      // Timer count depends on whether previous test timers are still running
-      expect(timerCount).toBe(4); // FLAKY: might be higher if previous timers still running
-      expect(timerCount).toBeGreaterThan(0);
-      done();
-    }, 250);
+
+    // Advance timers deterministically
+    jest.advanceTimersByTime(250);
+
+    // With fake timers, we get exactly 4 ticks (at 50ms, 100ms, 150ms, 200ms)
+    expect(timerCount).toBe(4);
+    expect(timerCount).toBeGreaterThan(0);
+
+    jest.useRealTimers();
+    done();
   });
 
   // FLAKY TEST 31: Module state pollution
