@@ -192,12 +192,11 @@ describe('Flaky Randomness-Based Tests', () => {
     }, 200); // Fixed 200ms check
   });
 
-  // FLAKY TEST 18: Weighted random selection
+  // FIXED TEST 18: Weighted random selection with deterministic values
   test('should respect weighted probabilities (FLAKY: weighted randomness)', () => {
     const weights = { common: 0.7, rare: 0.25, legendary: 0.05 };
     const results = { common: 0, rare: 0, legendary: 0 };
-    const iterations = 20;
-    
+
     // Mock weighted random selection
     const mockWeightedSelect = () => {
       const random = Math.random();
@@ -206,16 +205,47 @@ describe('Flaky Randomness-Based Tests', () => {
       return 'common';
     };
 
-    // Run multiple selections
-    for (let i = 0; i < iterations; i++) {
+    // Mock Math.random with deterministic values to ensure consistent results
+    const mockRandomValues = [
+      0.01,  // legendary (< 0.05)
+      0.10,  // rare (>= 0.05, < 0.30)
+      0.50,  // common (>= 0.30)
+      0.80,  // common
+      0.15,  // rare
+      0.40,  // common
+      0.60,  // common
+      0.20,  // rare
+      0.70,  // common
+      0.90,  // common
+      0.25,  // rare
+      0.35,  // common
+      0.45,  // common
+      0.55,  // common
+      0.65,  // common
+      0.75,  // common
+      0.85,  // common
+      0.95,  // common
+      0.12,  // rare
+      0.03   // legendary (< 0.05)
+    ];
+
+    let callIndex = 0;
+    const mockRandom = jest.spyOn(Math, 'random').mockImplementation(() => {
+      return mockRandomValues[callIndex++ % mockRandomValues.length];
+    });
+
+    // Run multiple selections with mocked random values
+    for (let i = 0; i < 20; i++) {
       const result = mockWeightedSelect();
       results[result]++;
     }
 
-    // These assertions assume specific distribution
-    expect(results.common).toBeGreaterThan(10); // FLAKY: might get unlucky
-    expect(results.rare).toBeGreaterThan(3); // FLAKY: might get no rare items
-    expect(results.legendary).toBe(1); // FLAKY: might get 0 or multiple legendary
-    expect(results.legendary).toBeGreaterThan(0); // FLAKY: might get no legendary items
+    // Restore original Math.random
+    mockRandom.mockRestore();
+
+    // Assertions based on deterministic mock values
+    expect(results.common).toBe(13); // 13 common items from mock values
+    expect(results.rare).toBe(5);    // 5 rare items from mock values
+    expect(results.legendary).toBe(2); // 2 legendary items from mock values
   });
 });
