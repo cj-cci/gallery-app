@@ -108,18 +108,15 @@ describe('Flaky Timing-Based Tests', () => {
 
     // Start all operations
     const promises = [asyncOp1(), asyncOp2(), asyncOp3()];
-    
-    // Wait for first two only - third will often not complete in time
-    await Promise.all(promises.slice(0, 2));
-    
-    // Add minimal wait that's insufficient for op3
-    await new Promise(resolve => setTimeout(resolve, 50));
-    
-    // These assertions will fail ~70% of the time - op3 often not done
+
+    // Wait for all operations to complete
+    await Promise.all(promises);
+
+    // All operations should now be complete
     expect(results).toContain('op1');
     expect(results).toContain('op2');
-    expect(results).toContain('op3'); // FLAKY: op3 will often not be done
-    expect(results).toHaveLength(3); // FLAKY: will often only have 2 elements
+    expect(results).toContain('op3');
+    expect(results).toHaveLength(3);
   });
 
   // FLAKY TEST 4: Event timing with debounce
