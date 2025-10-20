@@ -171,7 +171,11 @@ describe('Flaky Randomness-Based Tests', () => {
   test('should handle random delays (FLAKY: delay timing)', (done) => {
     let operationCompleted = false;
     const startTime = Date.now();
-    
+
+    // Mock Math.random to return a predictable value
+    const originalRandom = Math.random;
+    Math.random = jest.fn(() => 0.4); // Returns 0.4, resulting in 180ms delay (0.4 * 200 + 100)
+
     // Mock operation with random delay
     const mockRandomDelayOperation = () => {
       const delay = Math.random() * 200 + 100; // 100-300ms
@@ -181,13 +185,16 @@ describe('Flaky Randomness-Based Tests', () => {
     };
 
     mockRandomDelayOperation();
-    
+
     // Check completion at fixed time
     setTimeout(() => {
       const elapsedTime = Date.now() - startTime;
-      
-      expect(operationCompleted).toBe(true); // FLAKY: might not be completed yet
-      expect(elapsedTime).toBeLessThan(250); // FLAKY: delay might be longer
+
+      expect(operationCompleted).toBe(true); // Now deterministic: 180ms delay < 200ms check
+      expect(elapsedTime).toBeLessThan(250); // Now deterministic: elapsed time will be ~200ms
+
+      // Restore original Math.random
+      Math.random = originalRandom;
       done();
     }, 200); // Fixed 200ms check
   });
