@@ -108,12 +108,9 @@ describe('Flaky Timing-Based Tests', () => {
 
     // Start all operations
     const promises = [asyncOp1(), asyncOp2(), asyncOp3()];
-    
-    // Wait for first two only - third will often not complete in time
-    await Promise.all(promises.slice(0, 2));
-    
-    // Add minimal wait that's insufficient for op3
-    await new Promise(resolve => setTimeout(resolve, 50));
+
+    // Wait for all three operations to complete
+    await Promise.all(promises);
     
     // These assertions will fail ~70% of the time - op3 often not done
     expect(results).toContain('op1');
