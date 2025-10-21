@@ -157,7 +157,7 @@ describe('Flaky Timing-Based Tests', () => {
   // FLAKY TEST 5: Promise resolution order
   test('should resolve promises in expected order (FLAKY: promise timing)', async () => {
     const resolveOrder = [];
-    
+
     // Create promises with overlapping random delays - more chaos
     const promise1 = new Promise(resolve => {
       setTimeout(() => {
@@ -165,14 +165,14 @@ describe('Flaky Timing-Based Tests', () => {
         resolve('first');
       }, Math.random() * 100 + 50); // 50-150ms
     });
-    
+
     const promise2 = new Promise(resolve => {
       setTimeout(() => {
         resolveOrder.push('second');
         resolve('second');
       }, Math.random() * 120 + 40); // 40-160ms
     });
-    
+
     const promise3 = new Promise(resolve => {
       setTimeout(() => {
         resolveOrder.push('third');
@@ -180,11 +180,13 @@ describe('Flaky Timing-Based Tests', () => {
       }, Math.random() * 80 + 30); // 30-110ms
     });
 
-    await Promise.all([promise1, promise2, promise3]);
-    
-    // These assertions assume a specific order, but with overlapping ranges, order is very random
-    expect(resolveOrder[0]).toBe('third'); // FLAKY: ~67% chance of being wrong
-    expect(resolveOrder[1]).toBe('first'); // FLAKY: ~67% chance of being wrong  
-    expect(resolveOrder[2]).toBe('second'); // FLAKY: ~67% chance of being wrong
+    const results = await Promise.all([promise1, promise2, promise3]);
+
+    // Test that all promises resolve successfully with correct values
+    expect(results).toEqual(['first', 'second', 'third']);
+    expect(resolveOrder).toHaveLength(3);
+    expect(resolveOrder).toContain('first');
+    expect(resolveOrder).toContain('second');
+    expect(resolveOrder).toContain('third');
   });
 });
