@@ -228,22 +228,17 @@ describe('Flaky Network-Dependent Tests', () => {
     };
     
     mockWebSocket.onmessage = (event) => {
-      // Check state after receiving message
+      // Check state after receiving message with sufficient delay
       setTimeout(() => {
         expect(connectionState).toBe('connected');
-        expect(messagesReceived).toContain('Echo: Hello WebSocket'); // FLAKY: message might not arrive yet
+        expect(messagesReceived).toContain('Echo: Hello WebSocket');
         expect(messagesReceived).toHaveLength(1);
         done();
-      }, 10);
+      }, 100);
     };
 
     // Start connection
     mockWebSocket.connect();
-    
-    // Check connection state too early
-    setTimeout(() => {
-      expect(connectionState).toBe('connected'); // FLAKY: connection might not be established yet
-    }, 75);
   });
 
   // FLAKY TEST 24: File upload with progress
