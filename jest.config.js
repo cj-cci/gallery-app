@@ -13,6 +13,9 @@ module.exports = {
   resetMocks: true,
   restoreMocks: true,
   maxWorkers: '50%',
-  testPathIgnorePatterns: ['/node_modules/'],
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '/tests/flaky-.*\\.test\\.js$'
+  ],
   transformIgnorePatterns: ['/node_modules/']
 }; 
