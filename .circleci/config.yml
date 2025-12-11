@@ -13,11 +13,12 @@ jobs:
       - checkout
       - node/install-packages:
           pkg-manager: yarn
+          cache-version: v1
       - run:
           command: yarn add jest-junit --ignore-workspace-root-check
       - run:
           name: Run tests
-          command: yarn run test --ci --runInBand --reporters=default --reporters=jest-junit
+          command: yarn run test --ci --maxWorkers=2 --reporters=default --reporters=jest-junit
       - store_test_results:
           path: ./test-results/
   deploy:
